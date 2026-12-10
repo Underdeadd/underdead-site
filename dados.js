@@ -23,5 +23,5 @@ window.limparLoja = d => {
   if (whatsapp.length === 10 || whatsapp.length === 11) whatsapp = '55' + whatsapp;
   if (whatsapp.length < 12 || whatsapp.length > 15) whatsapp = '';
   const instagram = txt(obj.instagram, 40).replace(/^@/, '');
-  return { whatsapp, instagram: /^[\w.]{1,30}$/.test(instagram) ? instagram : '', produtos };
+  return { aberta: obj.aberta === true, whatsapp, instagram: /^[\w.]{1,30}$/.test(instagram) ? instagram : '', produtos };
 };

@@ -27,10 +27,46 @@
   } catch {
     $('recado').textContent = 'Não foi possível carregar os produtos. Atualize a página para tentar de novo.';
     $('recado').hidden = false;
+    $('vitrine').hidden = false;
     return;
   }
   const link = texto => 'https://wa.me/' + loja.whatsapp + '?text=' + encodeURIComponent(texto);
   const produtoDe = i => loja.produtos.find(p => p.id === i.id);
+
+  // ---------- tela de bloqueio ----------
+  // Enquanto a loja está fechada, só quem faz login neste navegador passa daqui.
+  if (!loja.aberta && !window.cofre.verLoja()) await new Promise(liberar => {
+    $('tranca').hidden = false;
+    $('mostrarLogin').onclick = () => {
+      $('mostrarLogin').hidden = true;
+      if (!window.cofre.existe()) { $('semAcesso').hidden = false; return; }
+      $('formTranca').hidden = false;
+      $('tUsuario').focus();
+    };
+    let erros = 0;
+    $('formTranca').onsubmit = async e => {
+      e.preventDefault();
+      const b = $('formTranca').querySelector('.botao');
+      b.disabled = true; b.textContent = 'Entrando…';
+      $('tErro').hidden = true;
+      try {
+        await new Promise(r => setTimeout(r, erros ? Math.min(30000, 1000 * 2 ** erros) : 0));
+        await window.cofre.destrancar($('tUsuario').value, $('tSenha').value);
+        window.cofre.liberarLoja();
+        $('tranca').hidden = true;
+        liberar();
+      } catch {
+        erros++;
+        $('tErro').textContent = 'Usuário ou senha incorretos.';
+        $('tErro').hidden = false;
+      } finally { $('tSenha').value = ''; b.disabled = false; b.textContent = 'Entrar'; }
+    };
+  });
+  for (const id of ['topo', 'vitrine', 'rodape']) $(id).hidden = false;
+  if (!loja.aberta) {
+    $('previa').hidden = false;
+    $('bloquear').onclick = () => { window.cofre.bloquearLoja(); location.reload(); };
+  }
 
   // ---------- pedido ----------
   const CHAVE = 'underdead-pedido';

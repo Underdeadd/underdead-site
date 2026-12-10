@@ -4,8 +4,6 @@
 (() => {
   'use strict';
   const REPO = 'Underdeadd/underdead-site';
-  const COFRE = 'ud-cofre';
-  const VOLTAS = 600000;
   const OCIOSO = 20 * 60 * 1000;
 
   const $ = id => document.getElementById(id);
@@ -21,30 +19,7 @@
   const erroEm = (id, t) => { $(id).textContent = t; $(id).hidden = !t; };
   const espera = ms => new Promise(r => setTimeout(r, ms));
 
-  // ---------- cofre ----------
-  const b64 = bytes => { let s = ''; for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b); return btoa(s); };
-  const deB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  const utf8 = s => new TextEncoder().encode(s);
-  const nomeDe = s => s.trim().toLowerCase();
-
-  async function chaveDaSenha(senha, sal) {
-    const base = await crypto.subtle.importKey('raw', utf8(senha.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
-    return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: VOLTAS }, base,
-      { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-  }
-  async function trancar(usuario, senha, segredo) {
-    const sal = crypto.getRandomValues(new Uint8Array(16));
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const k = await chaveDaSenha(senha, sal);
-    const dado = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: utf8(nomeDe(usuario)) }, k, utf8(segredo));
-    localStorage.setItem(COFRE, JSON.stringify({ sal: b64(sal), iv: b64(iv), dado: b64(dado) }));
-  }
-  async function destrancar(usuario, senha) {
-    const c = JSON.parse(localStorage.getItem(COFRE));
-    const k = await chaveDaSenha(senha, deB64(c.sal));
-    const r = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(c.iv), additionalData: utf8(nomeDe(usuario)) }, k, deB64(c.dado));
-    return new TextDecoder().decode(r);
-  }
+  const { b64, deB64, utf8, nomeDe, trancar, destrancar } = window.cofre;
 
   // ---------- GitHub ----------
   let token = '';
@@ -76,7 +51,7 @@
     for (const t of ['telaEntrar', 'telaCriar', 'telaPainel']) $(t).hidden = t !== tela;
   }
   let mudou = false;
-  function encerrar() { mudou = false; token = ''; location.reload(); }
+  function encerrar() { window.cofre.bloquearLoja(); mudou = false; token = ''; location.reload(); }
 
   let erros = 0;
   $('formEntrar').onsubmit = async e => {
@@ -94,7 +69,7 @@
   };
   $('esqueci').onclick = () => {
     if (!confirm('Isso apaga o acesso deste aparelho. Você vai criar uma senha nova e precisará de uma chave do GitHub. Os produtos não são apagados. Continuar?')) return;
-    localStorage.removeItem(COFRE);
+    window.cofre.apagar();
     location.reload();
   };
   $('formCriar').onsubmit = async e => {
@@ -147,9 +122,11 @@
       if (x.status !== 404) throw x;
     }
     loja = window.limparLoja(bruto);
+    $('aberta').checked = loja.aberta;
     $('whatsapp').value = loja.whatsapp;
     $('instagram').value = loja.instagram;
     ultimo = Date.now();
+    window.cofre.liberarLoja();
     listar();
     mostrar('telaPainel');
   }
@@ -165,7 +142,7 @@
     }));
     $('categorias').replaceChildren(...[...new Set(loja.produtos.map(p => p.categoria).filter(Boolean))].map(c => novo('option', { value: c })));
   }
-  $('whatsapp').oninput = $('instagram').oninput = sujar;
+  $('aberta').onchange = $('whatsapp').oninput = $('instagram').oninput = sujar;
 
   function editar(p) {
     atual = p; fotoNova = null;
@@ -257,7 +234,7 @@
   };
 
   $('publicar').onclick = async () => {
-    const limpa = window.limparLoja({ ...loja, whatsapp: $('whatsapp').value, instagram: $('instagram').value });
+    const limpa = window.limparLoja({ ...loja, aberta: $('aberta').checked, whatsapp: $('whatsapp').value, instagram: $('instagram').value });
     if ($('whatsapp').value.trim() && !limpa.whatsapp) return avisar('O WhatsApp parece incompleto. Use DDD e número, como 11 91234-5678.');
     if ($('instagram').value.trim() && !limpa.instagram) return avisar('Escreva só o usuário do Instagram, sem o link.');
     const tela = $('telaPainel');
@@ -283,5 +260,5 @@
     }
   };
 
-  mostrar(localStorage.getItem(COFRE) ? 'telaEntrar' : 'telaCriar');
+  mostrar(window.cofre.existe() ? 'telaEntrar' : 'telaCriar');
 })();

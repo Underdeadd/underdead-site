@@ -31,6 +31,17 @@ h1, h2 { font-family:var(--slab); font-weight:400; }
 .arame { height:36px; background:var(--tinta); -webkit-mask:url(img/arame.svg) 0 0/160px 36px repeat-x; mask:url(img/arame.svg) 0 0/160px 36px repeat-x; clip-path:inset(0 100% 0 0); transition:clip-path 2.2s cubic-bezier(.3,.6,.3,1); }
 .arame.visto { clip-path:inset(0 0 0 0); }
 
+/* tela de bloqueio */
+.tranca { flex:1; width:min(420px,100%); margin:0 auto; padding:28px 24px 64px; text-align:center; }
+.tranca h2 { font-size:clamp(2rem,6vw,3rem); line-height:1.15; margin-bottom:6px; }
+.entrar { min-height:44px; margin-top:14px; padding:0 14px; text-decoration:underline; }
+.tranca form { margin-top:24px; display:grid; gap:16px; text-align:left; }
+.tranca label { font-weight:600; }
+.tranca input { display:block; width:100%; min-height:48px; margin-top:4px; padding:8px 12px; font:inherit; font-weight:400; color:inherit; background:#F6F0E5; border:2px solid var(--tinta); }
+#semAcesso { margin-top:20px; }
+.previa { background:var(--marinho); color:var(--papel); text-align:center; padding:4px 20px; }
+.previa button, .previa a { display:inline-block; padding:10px 8px; text-decoration:underline; }
+
 /* vitrine */
 main { flex:1; width:100%; max-width:1240px; margin:0 auto; padding:36px 24px 80px; }
 .barra { display:flex; flex-wrap:wrap; gap:8px 28px; align-items:baseline; justify-content:space-between; padding-bottom:22px; }
