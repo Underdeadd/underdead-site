@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Administração — Underdead</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="admin.css">
+<script src="../dados.js" defer></script>
+<script src="admin.js" defer></script>
+</head>
+<body>
+<noscript>Ative o JavaScript para entrar.</noscript>
+<p id="bloqueio" class="bloqueio" hidden></p>
+
+<main class="porta" id="telaEntrar" hidden>
+  <div class="arame" aria-hidden="true"></div>
+  <form id="formEntrar" autocomplete="on">
+    <h1>Underdead</h1>
+    <p>Entre para editar a vitrine.</p>
+    <label>Usuário <input id="usuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="40"></label>
+    <label>Senha <input id="senha" name="password" type="password" autocomplete="current-password" required></label>
+    <p class="erro" id="erroEntrar" role="alert" hidden></p>
+    <button class="botao" type="submit">Entrar</button>
+    <button class="simples" id="esqueci" type="button">Esqueci a senha</button>
+  </form>
+  <div class="arame" aria-hidden="true"></div>
+</main>
+
+<main class="porta" id="telaCriar" hidden>
+  <div class="arame" aria-hidden="true"></div>
+  <form id="formCriar" autocomplete="on">
+    <h1>Primeiro acesso</h1>
+    <p>Escolha o usuário e a senha que você vai usar neste aparelho. A chave do GitHub só é pedida agora.</p>
+    <label>Usuário <input id="novoUsuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="40"></label>
+    <label>Senha (12 caracteres ou mais) <input id="novaSenha" name="new-password" type="password" autocomplete="new-password" required minlength="12"></label>
+    <label>Repita a senha <input id="repete" type="password" autocomplete="new-password" required></label>
+    <label>Chave do GitHub <input id="chave" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required></label>
+    <p class="erro" id="erroCriar" role="alert" hidden></p>
+    <button class="botao" type="submit">Criar acesso</button>
+  </form>
+  <div class="arame" aria-hidden="true"></div>
+</main>
+
+<div id="telaPainel" hidden>
+  <header class="topo">
+    <strong>Underdead</strong>
+    <div>
+      <a class="simples" href="../" target="_blank" rel="noopener">Ver site</a>
+      <button class="simples" id="sair" type="button">Sair</button>
+      <button class="botao" id="publicar" type="button" disabled>Publicar</button>
+    </div>
+  </header>
+  <p class="aviso" id="aviso" role="status" hidden></p>
+  <main class="painel">
+    <section>
+      <h2>Contato</h2>
+      <div class="linha">
+        <label>WhatsApp com DDD <input id="whatsapp" inputmode="tel" placeholder="11 91234-5678" maxlength="25"></label>
+        <label>Instagram <input id="instagram" placeholder="underdead" maxlength="31" autocapitalize="none" spellcheck="false"></label>
+      </div>
+    </section>
+    <section>
+      <div class="cabeca"><h2>Produtos</h2><button class="botao" id="novo" type="button">Novo produto</button></div>
+      <p id="semProdutos" hidden>Nenhum produto ainda. Toque em “Novo produto” para começar.</p>
+      <ul id="lista"></ul>
+    </section>
+  </main>
+</div>
+
+<dialog id="editor" aria-labelledby="tituloEditor">
+  <form id="formProduto">
+    <h2 id="tituloEditor">Produto</h2>
+    <label>Nome <input id="pNome" required maxlength="80"></label>
+    <div class="linha">
+      <label>Categoria <input id="pCategoria" list="categorias" maxlength="30"></label>
+      <label>Preço em reais <input id="pPreco" inputmode="decimal" placeholder="89,90"></label>
+    </div>
+    <datalist id="categorias"></datalist>
+    <label>Tamanhos, separados por vírgula <input id="pTamanhos" placeholder="P, M, G, GG"></label>
+    <label>Foto <input id="pFoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+    <img id="pMostra" alt="Foto do produto" hidden>
+    <label class="marca"><input id="pEsgotado" type="checkbox"> Esgotado</label>
+    <p class="erro" id="erroProduto" role="alert" hidden></p>
+    <div class="acoes">
+      <button class="botao" type="submit">Salvar produto</button>
+      <button class="simples" id="cancelar" type="button">Cancelar</button>
+      <button class="simples perigo" id="excluir" type="button">Excluir</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
