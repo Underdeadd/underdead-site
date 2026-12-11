@@ -1,5 +1,20 @@
 {
-  "whatsapp": "",
+  "aberta": false,
+  "whatsapp": "5519992650423",
   "instagram": "",
-  "produtos": []
+  "produtos": [
+    {
+      "id": "abe2f102-b2b7-4f9a-852c-862fc7d46492",
+      "nome": "Camisa GG",
+      "categoria": "T Shirt",
+      "preco": 105.8,
+      "tamanhos": [
+        "M",
+        "G",
+        "GG"
+      ],
+      "foto": "fotos/539d93816056bcdd.jpg",
+      "esgotado": false
+    }
+  ]
 }
